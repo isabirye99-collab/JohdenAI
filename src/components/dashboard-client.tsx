@@ -8,7 +8,7 @@ import type { FormEvent, ReactNode } from "react";
 import {
   Activity, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, Check,
   ChevronRight, CircleHelp, Clock3, Cloud, CloudOff, Command, FileText,
-  LayoutDashboard, ListTodo, MessageCircle, Plus, Search, Send,
+  LayoutDashboard, ListTodo, Mail, MessageCircle, Plus, Search, Send,
   Settings2, ShieldCheck, Sparkles, Target, Users, X
 } from "lucide-react";
 
@@ -238,6 +238,7 @@ export default function DashboardClient({ userId, userEmail }: { userId: string;
         <div className="workspace-card"><div className="workspace-avatar">JB</div><div className="workspace-name"><strong>Johden Business</strong><span>Owner workspace</span></div><ChevronRight size={16} /></div>
         <nav className="nav-list" aria-label="Main navigation">
           {nav.map((item) => { const Icon = item.icon; return <button key={item.name} className={active === item.name ? "nav-item active" : "nav-item"} onClick={() => setActive(item.name)}><Icon size={18} strokeWidth={1.8} /><span>{item.name}</span>{item.name === "Message approvals" && pending > 0 && <em>{pending}</em>}</button>; })}
+          <a href="/dashboard/website-inquiries" className="nav-item"><Mail size={18} strokeWidth={1.8} /><span>Website inquiries</span></a>
           <a href="/dashboard/customer-memory" className="nav-item"><Users size={18} strokeWidth={1.8} /><span>Customer memory</span></a>
         </nav>
         <div className="sidebar-bottom"><div className="secure-note"><ShieldCheck size={17} /><div><strong>Approval-first</strong><span>Nothing sends automatically.</span></div></div><button className="profile"><div className="profile-avatar">J</div><div><strong>{userEmail}</strong><span>Signed-in account</span></div><Settings2 size={16} /></button></div>
