@@ -1,15 +1,12 @@
 {
-  "name": "johdenai-cloudflare-test",
+  "name": "johdenai",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
@@ -23,13 +20,11 @@
     "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "1.20.17",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.4.5",
-    "typescript": "^5.9.0",
-    "wrangler": "^4.159.0"
+    "typescript": "^5.9.0"
   }
 }

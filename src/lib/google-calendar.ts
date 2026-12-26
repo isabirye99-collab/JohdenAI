@@ -1,6 +1,5 @@
 import "server-only";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 type GoogleCalendarEnvName =
@@ -8,18 +7,11 @@ type GoogleCalendarEnvName =
   | "GOOGLE_CLIENT_SECRET"
   | "GOOGLE_TOKEN_ENCRYPTION_KEY"
   | "NEXT_PUBLIC_SUPABASE_URL"
-  | "SUPABASE_SERVICE_ROLE_KEY"
+  | "SUPABASE_SECRET_KEY"
   | "GOOGLE_REDIRECT_URI"
   | "NEXT_PUBLIC_SITE_URL";
 
 export function getGoogleCalendarEnv(name: GoogleCalendarEnvName) {
-  try {
-    const cloudflareEnv = getCloudflareContext().env as Record<string, unknown>;
-    const value = cloudflareEnv[name];
-    if (typeof value === "string" && value.length > 0) return value;
-  } catch {
-    // Local Node.js development uses process.env instead.
-  }
   return process.env[name];
 }
 
@@ -52,7 +44,7 @@ export function decryptGoogleToken(value: string) {
 
 export function createGoogleTokenAdminClient() {
   const url = getGoogleCalendarEnv("NEXT_PUBLIC_SUPABASE_URL");
-  const key = getGoogleCalendarEnv("SUPABASE_SERVICE_ROLE_KEY");
+  const key = getGoogleCalendarEnv("SUPABASE_SECRET_KEY");
   if (!url || !key) throw new Error("Server-side Supabase credentials are missing.");
   return createSupabaseClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
