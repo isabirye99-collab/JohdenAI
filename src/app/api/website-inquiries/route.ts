@@ -30,7 +30,7 @@ export async function GET() {
   });
   const { data: inquiries, error } = await source
     .from("website_agent_inquiries")
-    .select("id,name,email,phone,transcript,source,status,created_at")
+    .select("id,name,email,phone,transcript:message,source,status,created_at")
     .order("created_at", { ascending: false })
     .limit(500);
 
