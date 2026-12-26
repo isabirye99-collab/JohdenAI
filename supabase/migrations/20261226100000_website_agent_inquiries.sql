@@ -25,11 +25,5 @@ create policy "Visitors can submit website agent inquiries"
     and status = 'new'
   );
 
-drop policy if exists "Authenticated team can read website agent inquiries" on public.website_agent_inquiries;
-create policy "Authenticated team can read website agent inquiries"
-  on public.website_agent_inquiries
-  for select
-  to authenticated
-  using (auth.uid() is not null);
-
--- No public SELECT, UPDATE, or DELETE policy is intentionally provided.
+-- Intentionally no browser SELECT, UPDATE, or DELETE policy: visitor contact details stay private.
+-- Read/review access should be added later through a properly authorized staff-only interface.
