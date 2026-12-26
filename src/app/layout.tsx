@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./website-agent.css";
 import ServiceWorker from "./ServiceWorker";
+import WebsiteAgentWidget from "@/components/website-agent-widget";
 
 export const metadata: Metadata = {
   title: "Johden AI Business Manager",
@@ -20,7 +22,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body><ServiceWorker />{children}</body>
+      <body><ServiceWorker />{children}<WebsiteAgentWidget /></body>
     </html>
   );
 }
