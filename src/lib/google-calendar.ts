@@ -1,6 +1,5 @@
 import "server-only";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 type GoogleCalendarEnvName =
@@ -13,13 +12,6 @@ type GoogleCalendarEnvName =
   | "NEXT_PUBLIC_SITE_URL";
 
 export function getGoogleCalendarEnv(name: GoogleCalendarEnvName) {
-  try {
-    const cloudflareEnv = getCloudflareContext().env as Record<string, unknown>;
-    const value = cloudflareEnv[name];
-    if (typeof value === "string" && value.length > 0) return value;
-  } catch {
-    // Local Node.js development uses process.env instead.
-  }
   return process.env[name];
 }
 
