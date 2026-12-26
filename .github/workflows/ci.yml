@@ -2,7 +2,7 @@ name: JohdenAI checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/website-inquiry-agent]
   pull_request:
     branches: [main]
 
