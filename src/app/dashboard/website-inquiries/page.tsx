@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, RefreshCw, Search, MessageSquareText, Mail, Phone,
-  CalendarClock, Globe2, Users, CheckCircle2, Inbox, X, ShieldCheck
+  CalendarClock, Globe2, Users, CheckCircle2, Inbox, X, ShieldCheck, MessageCircle, ExternalLink
 } from "lucide-react";
 
 type Inquiry = {
@@ -150,6 +150,11 @@ export default function WebsiteInquiriesPage() {
                 <div className="inquiries-contact-item"><span className="inquiries-contact-icon"><Mail size={16} /></span><div><small>Email address</small>{current.email ? <a href={"mailto:" + current.email}>{current.email}</a> : <span className="inquiries-missing">Not provided</span>}</div></div>
                 <div className="inquiries-contact-item"><span className="inquiries-contact-icon"><Phone size={16} /></span><div><small>Phone / WhatsApp</small>{current.phone ? <a href={"tel:" + current.phone}>{current.phone}</a> : <span className="inquiries-missing">Not provided</span>}</div></div>
                 <div className="inquiries-contact-item full"><span className="inquiries-contact-icon"><CalendarClock size={16} /></span><div><small>Received on</small><span>{formatDate(current.created_at)}</span></div></div>
+              </div>
+              <div className="inquiries-followup-actions" aria-label="Contact this inquiry">
+                {current.email && <a className="inquiries-action-email" href={"mailto:" + current.email + "?subject=" + encodeURIComponent("Following up on your Johden website inquiry")}><Mail size={15} /> Email prospect</a>}
+                {current.phone && <a className="inquiries-action-whatsapp" href={"https://wa.me/" + current.phone.replace(/\\D/g, "")} target="_blank" rel="noreferrer"><MessageCircle size={15} /> Open WhatsApp <ExternalLink size={12} /></a>}
+                {!current.email && !current.phone && <span className="inquiries-action-note">No contact details available for follow-up.</span>}
               </div>
               <div className="inquiries-conversation-head"><div><h3><MessageSquareText size={17} /> Original conversation</h3><p>Transcript saved from the Johden website chat.</p></div></div>
               <div className="inquiries-transcript">{current.transcript || "No conversation transcript was saved for this inquiry."}</div>
