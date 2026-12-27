@@ -1,8 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, RefreshCw, Search, MessageSquareText, Mail, Phone, CalendarClock } from "lucide-react";
+import {
+  ArrowLeft, RefreshCw, Search, MessageSquareText, Mail, Phone,
+  CalendarClock, Globe2, Users, CheckCircle2, Inbox, X, ShieldCheck
+} from "lucide-react";
 
 type Inquiry = {
   id: string;
@@ -14,6 +17,19 @@ type Inquiry = {
   status: string | null;
   created_at: string;
 };
+
+function formatDate(value: string, compact = false) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  return date.toLocaleString(undefined, compact
+    ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }
+    : { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function initials(name: string | null) {
+  if (!name?.trim()) return "WL";
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+}
 
 export default function WebsiteInquiriesPage() {
   const [items, setItems] = useState<Inquiry[]>([]);
@@ -30,9 +46,9 @@ export default function WebsiteInquiriesPage() {
       const response = await fetch("/api/website-inquiries", { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not load website inquiries.");
-      const rows = Array.isArray(result.inquiries) ? result.inquiries : [];
+      const rows: Inquiry[] = Array.isArray(result.inquiries) ? result.inquiries : [];
       setItems(rows);
-      setSelected((current) => current && rows.some((item: Inquiry) => item.id === current) ? current : rows[0]?.id ?? null);
+      setSelected((current) => current && rows.some((item) => item.id === current) ? current : rows[0]?.id ?? null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load website inquiries.");
     } finally {
@@ -43,68 +59,105 @@ export default function WebsiteInquiriesPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const filtered = items.filter((item) =>
-    [item.name, item.email, item.phone, item.source, item.transcript]
-      .some((value) => value?.toLowerCase().includes(query.toLowerCase()))
-  );
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return items;
+    return items.filter((item) =>
+      [item.name, item.email, item.phone, item.source, item.status, item.transcript]
+        .some((value) => value?.toLowerCase().includes(needle))
+    );
+  }, [items, query]);
   const current = filtered.find((item) => item.id === selected) ?? filtered[0] ?? null;
-  const formatDate = (value: string) => new Date(value).toLocaleString(undefined, {
-    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
-  });
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <Link href="/dashboard" className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900"><ArrowLeft size={16} /> Back to AI Business Manager</Link>
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-rose-600">JohdenAI · Website leads</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight">Website inquiries</h1>
-            <p className="mt-2 max-w-2xl text-sm text-slate-600">Inquiries submitted through the Johden website chat, with contact details and the original conversation.</p>
+    <main className="inquiries-page">
+      <div className="inquiries-wrap">
+        <div className="inquiries-back-row">
+          <Link href="/dashboard" className="inquiries-back"><ArrowLeft size={15} /> Back to AI Business Manager</Link>
+          <span className="inquiries-private"><ShieldCheck size={14} /> Private workspace</span>
+        </div>
+
+        <header className="inquiries-header">
+          <div className="inquiries-heading-copy">
+            <p className="inquiries-eyebrow">JOHDENAI <span> / </span> WEBSITE LEADS</p>
+            <h1>Website inquiries</h1>
+            <p>Every conversation is a potential opportunity. Review contact details and the original website chat in one place.</p>
           </div>
-          <button onClick={() => void load(true)} disabled={refreshing || loading} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold shadow-sm disabled:opacity-60">
-            <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} /> Refresh
+          <button onClick={() => void load(true)} disabled={refreshing || loading} className="inquiries-refresh">
+            <RefreshCw size={16} className={refreshing ? "inquiries-spin" : ""} />
+            {refreshing ? "Refreshing…" : "Refresh inbox"}
           </button>
-        </div>
+        </header>
 
-        {error && <div role="alert" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{error}</div>}
+        {error && <div role="alert" className="inquiries-error"><span>{error}</span><button onClick={() => void load(true)}>Try again</button></div>}
 
-        <div className="mb-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">All inquiries loaded</p><p className="mt-2 text-3xl font-bold">{loading ? "—" : items.length}</p></div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">With email address</p><p className="mt-2 text-3xl font-bold">{loading ? "—" : items.filter((i) => i.email).length}</p></div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">With phone / WhatsApp</p><p className="mt-2 text-3xl font-bold">{loading ? "—" : items.filter((i) => i.phone).length}</p></div>
-        </div>
+        <section className="inquiries-stats" aria-label="Inquiry summary">
+          <article className="inquiries-stat">
+            <span className="inquiries-stat-icon"><Inbox size={18} /></span>
+            <div><p>Total inquiries</p><strong>{loading ? "—" : items.length}</strong><small>Website conversations received</small></div>
+          </article>
+          <article className="inquiries-stat">
+            <span className="inquiries-stat-icon rose"><Mail size={18} /></span>
+            <div><p>Have an email</p><strong>{loading ? "—" : items.filter((i) => i.email).length}</strong><small>Available for follow-up</small></div>
+          </article>
+          <article className="inquiries-stat">
+            <span className="inquiries-stat-icon green"><Phone size={18} /></span>
+            <div><p>Have a phone number</p><strong>{loading ? "—" : items.filter((i) => i.phone).length}</strong><small>Phone or WhatsApp contact</small></div>
+          </article>
+          <article className="inquiries-stat">
+            <span className="inquiries-stat-icon gold"><Users size={18} /></span>
+            <div><p>Matching results</p><strong>{loading ? "—" : filtered.length}</strong><small>{query ? "Based on your search" : "All available leads"}</small></div>
+          </article>
+        </section>
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(340px,.9fr)]">
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            <div className="border-b border-slate-100 p-4">
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5"><Search size={16} className="text-slate-400" /><input aria-label="Search inquiries" className="w-full bg-transparent text-sm outline-none" placeholder="Search name, email, phone or message" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+        <section className="inquiries-workspace">
+          <div className="inquiries-list-panel">
+            <div className="inquiries-list-head">
+              <div><h2>Lead inbox</h2><p>Choose an inquiry to view its conversation.</p></div>
+              <span className="inquiries-count">{loading ? "…" : filtered.length}</span>
             </div>
-            <div className="max-h-[650px] overflow-y-auto">
-              {loading ? <p className="p-6 text-sm text-slate-500">Loading inquiries…</p> : filtered.length === 0 ? <p className="p-6 text-sm text-slate-500">No inquiries found.</p> : filtered.map((item) => (
-                <button key={item.id} onClick={() => setSelected(item.id)} className={"block w-full border-b border-slate-100 p-4 text-left transition hover:bg-slate-50 " + (current?.id === item.id ? "bg-rose-50/70" : "")}>
-                  <div className="flex items-start justify-between gap-3"><strong className="text-sm">{item.name || "Name not provided"}</strong><span className="shrink-0 text-xs text-slate-400">{formatDate(item.created_at)}</span></div>
-                  <p className="mt-1 text-sm text-slate-600">{item.email || "No email"}{item.phone ? " · " + item.phone : ""}</p>
-                  <p className="mt-2 line-clamp-2 text-sm text-slate-500">{item.transcript || "No transcript saved."}</p>
-                </button>
-              ))}
+            <label className="inquiries-search">
+              <Search size={17} />
+              <input aria-label="Search inquiries" placeholder="Search name, email, phone or message…" value={query} onChange={(e) => setQuery(e.target.value)} />
+              {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={15} /></button>}
+            </label>
+            <div className="inquiries-list">
+              {loading ? <div className="inquiries-state"><span className="inquiries-loader" /><strong>Loading your inbox</strong><p>Fetching the latest website inquiries.</p></div>
+                : filtered.length === 0 ? <div className="inquiries-state"><Inbox size={26} /><strong>{query ? "No matching inquiries" : "Your inbox is empty"}</strong><p>{query ? "Try another name, contact detail or keyword." : "New website inquiries will appear here when received."}</p>{query && <button onClick={() => setQuery("")}>Clear search</button>}</div>
+                : filtered.map((item) => <button key={item.id} onClick={() => setSelected(item.id)} aria-pressed={current?.id === item.id} className={"inquiries-lead" + (current?.id === item.id ? " selected" : "")}>
+                    <span className="inquiries-avatar">{initials(item.name)}</span>
+                    <span className="inquiries-lead-main">
+                      <span className="inquiries-lead-top"><strong>{item.name || "Website visitor"}</strong><time>{formatDate(item.created_at, true)}</time></span>
+                      <span className="inquiries-lead-contact">{item.email || item.phone || "No contact details"}</span>
+                      <span className="inquiries-lead-preview">{(item.transcript || "No conversation transcript saved.").replace(/\s+/g, " ").slice(0, 135)}</span>
+                      <span className="inquiries-lead-tags"><span><Globe2 size={12} /> {item.source || "Website chat"}</span><span className="inquiries-status">{item.status || "Received"}</span></span>
+                    </span>
+                  </button>)}
             </div>
-          </section>
+            <div className="inquiries-list-foot"><ShieldCheck size={14} /> Read-only inbox · Records remain in JBCS</div>
+          </div>
 
-          <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
-            {!current ? <div className="py-12 text-center text-sm text-slate-500">Select an inquiry to see its details.</div> : <>
-              <div className="mb-4 flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Inquiry details</p><h2 className="mt-1 break-words text-xl font-bold">{current.name || "Name not provided"}</h2></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{current.status || "Received"}</span></div>
-              <div className="space-y-3 border-b border-slate-100 pb-5 text-sm">
-                <div className="flex items-center gap-3"><Mail size={16} className="shrink-0 text-slate-400" />{current.email ? <a className="break-all text-rose-700 hover:underline" href={"mailto:" + current.email}>{current.email}</a> : <span className="text-slate-400">Email not provided</span>}</div>
-                <div className="flex items-center gap-3"><Phone size={16} className="shrink-0 text-slate-400" />{current.phone ? <a className="text-rose-700 hover:underline" href={"tel:" + current.phone}>{current.phone}</a> : <span className="text-slate-400">Phone / WhatsApp not provided</span>}</div>
-                <div className="flex items-center gap-3"><CalendarClock size={16} className="shrink-0 text-slate-400" />{formatDate(current.created_at)}</div>
-                <div className="flex items-center gap-3"><ExternalLink size={16} className="shrink-0 text-slate-400" />{current.source || "Website chat"}</div>
+          <div className="inquiries-detail-panel">
+            {!current ? <div className="inquiries-detail-empty"><MessageSquareText size={30} /><h2>Select an inquiry</h2><p>Choose a lead from the inbox to see their contact details and full conversation.</p></div> : <>
+              <div className="inquiries-detail-header">
+                <div className="inquiries-detail-identity">
+                  <span className="inquiries-avatar large">{initials(current.name)}</span>
+                  <div><p className="inquiries-eyebrow">INQUIRY DETAILS</p><h2>{current.name || "Website visitor"}</h2><span className="inquiries-received"><CheckCircle2 size={13} /> {current.status || "Received"}</span></div>
+                </div>
+                <span className="inquiries-detail-source"><Globe2 size={13} /> {current.source || "Website chat"}</span>
               </div>
-              <div className="mt-5"><h3 className="mb-2 flex items-center gap-2 text-sm font-bold"><MessageSquareText size={16} /> Original conversation</h3><div className="max-h-[420px] overflow-y-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">{current.transcript || "No transcript saved."}</div></div>
+              <div className="inquiries-contact-grid">
+                <div className="inquiries-contact-item"><span className="inquiries-contact-icon"><Mail size={16} /></span><div><small>Email address</small>{current.email ? <a href={"mailto:" + current.email}>{current.email}</a> : <span className="inquiries-missing">Not provided</span>}</div></div>
+                <div className="inquiries-contact-item"><span className="inquiries-contact-icon"><Phone size={16} /></span><div><small>Phone / WhatsApp</small>{current.phone ? <a href={"tel:" + current.phone}>{current.phone}</a> : <span className="inquiries-missing">Not provided</span>}</div></div>
+                <div className="inquiries-contact-item full"><span className="inquiries-contact-icon"><CalendarClock size={16} /></span><div><small>Received on</small><span>{formatDate(current.created_at)}</span></div></div>
+              </div>
+              <div className="inquiries-conversation-head"><div><h3><MessageSquareText size={17} /> Original conversation</h3><p>Transcript saved from the Johden website chat.</p></div></div>
+              <div className="inquiries-transcript">{current.transcript || "No conversation transcript was saved for this inquiry."}</div>
+              <div className="inquiries-detail-foot"><ShieldCheck size={15} /><span>This view does not edit, send or delete any inquiry.</span></div>
             </>}
-          </section>
-        </div>
-        <p className="mt-4 text-xs text-slate-500">Private, read-only view. Inquiry records are read from JBCS and are not edited here.</p>
+          </div>
+        </section>
+        <footer className="inquiries-footer"><span>JOHDEN AI <b>·</b> WEBSITE LEADS</span><span><ShieldCheck size={14} /> Your approval is required for outreach</span></footer>
       </div>
     </main>
   );
