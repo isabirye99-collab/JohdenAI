@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { signIn } from "@/app/actions";
 
@@ -8,8 +9,8 @@ export default async function LoginPage({ searchParams }: Props) {
   return (
     <main className="auth-screen">
       <section className="auth-card">
-        <div className="brand-mark auth-mark">J</div>
-        <p className="eyebrow">JOHDEN BUSINESS CONSULTANCY SERVICES</p>
+        <Image src="/johden-logo.svg" alt="Johden Business Consultancy Services" width={310} height={105} priority className="auth-logo" />
+        <p className="eyebrow">JOHDEN AI BUSINESS MANAGER</p>
         <h1>Welcome back</h1>
         <p className="muted">Sign in to your JohdenAI workspace.</p>
         {params.error && <p className="auth-alert error" role="alert">{params.error}</p>}
