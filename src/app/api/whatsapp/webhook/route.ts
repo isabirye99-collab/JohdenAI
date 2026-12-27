@@ -75,11 +75,11 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // TEMPORARY DIAGNOSTIC FALLBACK: remove after confirming the Meta handshake.
-  // This public test token is only for GET verification; POST signature checks still require META_APP_SECRET.
   if (!expectedToken) {
-    expectedToken = "JohdenAI-Webhook-Test-2026-11-21";
-    console.warn("Using temporary WhatsApp webhook diagnostic token because the Worker binding is unavailable.");
+    return NextResponse.json(
+      { error: "Webhook verification is not configured. Set WHATSAPP_VERIFY_TOKEN in Vercel environment variables." },
+      { status: 503 },
+    );
   }
 
   if (mode === "subscribe" && token && safeEqual(token, expectedToken) && challenge) {
