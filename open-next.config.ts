@@ -1,3 +1,2 @@
-import { defineCloudflareConfig } from "@opennextjs/cloudflare";
-
-export default defineCloudflareConfig();
+// This project is deployed on Vercel. OpenNext Cloudflare configuration is not used here.
+export {};
