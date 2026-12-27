@@ -145,6 +145,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .inquiries-contact-item a,.inquiries-contact-item>div>span{display:block;font-size:10px;line-height:1.5;overflow-wrap:anywhere;color:#45464c;text-decoration:none}
 .inquiries-contact-item a:hover{color:var(--red);text-decoration:underline}
 .inquiries-contact-item .inquiries-missing{color:#a0a1a6}
+.inquiries-followup-actions{display:flex;flex-wrap:wrap;gap:9px;padding:14px 0 2px}
+.inquiries-followup-actions a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;border-radius:8px;padding:9px 12px;font-size:10px;font-weight:700;text-decoration:none;transition:background .15s ease,border-color .15s ease}
+.inquiries-action-email{border:1px solid #e8d5d3;background:#fff8f7;color:var(--red)}
+.inquiries-action-email:hover{background:var(--red-soft);border-color:#d8b0ae}
+.inquiries-action-whatsapp{border:1px solid #d7e9dd;background:#f4fbf6;color:#24764f}
+.inquiries-action-whatsapp:hover{background:#e8f6ed;border-color:#b8d9c4}
+.inquiries-action-note{font-size:10px;color:var(--muted);padding:5px 0}
 .inquiries-conversation-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:19px 0 11px}
 .inquiries-conversation-head h3{display:flex;align-items:center;gap:8px;font:700 13px Manrope,sans-serif;margin:0}
 .inquiries-conversation-head h3 svg{color:var(--red)}
