@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { signOut } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
 
@@ -233,7 +235,7 @@ export default function DashboardClient({ userId, userEmail }: { userId: string;
   return (
     <main className="app-shell">
       <aside className="sidebar">
-        <div className="brand"><div className="brand-mark">J</div><div><strong>JOHDEN</strong><span>AI BUSINESS MANAGER</span></div></div>
+        <div className="brand"><Image src="/johden-logo.svg" alt="Johden Business Consultancy Services" width={170} height={58} priority className="brand-logo" /><span className="brand-app-label">AI BUSINESS MANAGER</span></div>
         <div className="workspace-label">WORKSPACE</div>
         <div className="workspace-card"><div className="workspace-avatar">JB</div><div className="workspace-name"><strong>Johden Business</strong><span>Owner workspace</span></div><ChevronRight size={16} /></div>
         <nav className="nav-list" aria-label="Main navigation">
