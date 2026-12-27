@@ -23,5 +23,3 @@ jobs:
         run: npm install
       - name: Run Next.js production build
         run: npm run build
-      - name: Build Cloudflare Worker with OpenNext
-        run: npm run cf:build
