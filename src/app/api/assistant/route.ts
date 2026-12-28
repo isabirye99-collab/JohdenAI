@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import OpenAI from "openai";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -43,33 +42,64 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Send a message of up to 3,000 characters." }, { status: 400 });
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+  if (!accountId || !apiToken) {
     return NextResponse.json({
-      error: "The AI service is not configured yet. Add OPENAI_API_KEY in the existing JohdenAI Vercel project's server-only environment variables."
+      error: "The Cloudflare AI service is not configured. Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN as server-only Production environment variables in the existing JohdenAI Vercel project."
     }, { status: 503 });
   }
 
+  const model = process.env.CLOUDFLARE_AI_MODEL || "@cf/meta/llama-3.1-8b-instruct";
+  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${encodeURIComponent(model)}`;
+
   try {
-    const openai = new OpenAI({ apiKey });
-    const completion = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        ...messages.map((message) => ({ role: message.role, content: message.content.trim() }))
-      ],
-      max_completion_tokens: 600,
-      temperature: 0.4
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          ...messages.map((message) => ({ role: message.role, content: message.content.trim() }))
+        ],
+        max_tokens: 600,
+        temperature: 0.4
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(30000)
     });
-    const reply = completion.choices[0]?.message?.content?.trim();
+
+    const result = await response.json().catch(() => null) as {
+      success?: boolean;
+      errors?: Array<{ message?: string; code?: number }>;
+      result?: { response?: string };
+    } | null;
+
+    if (!response.ok || !result?.success) {
+      const errorMessage = result?.errors?.map((item) => item.message).filter(Boolean).join("; ");
+      console.error("JohdenAI Cloudflare AI request failed:", response.status, errorMessage || "Cloudflare AI request failed");
+      return NextResponse.json({
+        error: response.status === 401 || response.status === 403
+          ? "Cloudflare AI authentication failed. Check the server-side Cloudflare API token and its permissions."
+          : response.status === 429
+            ? "Cloudflare AI is temporarily rate-limited or out of available usage. Please try again later."
+            : "JohdenAI could not reach Cloudflare AI. Check the Cloudflare AI model and account configuration."
+      }, { status: response.status === 429 ? 429 : 502 });
+    }
+
+    const reply = result.result?.response?.trim();
     if (!reply) {
       return NextResponse.json({ error: "JohdenAI could not create a reply. Please try again." }, { status: 502 });
     }
+
     return NextResponse.json({ reply }, {
       headers: { "Cache-Control": "private, no-store, max-age=0" }
     });
   } catch (error) {
-    console.error("JohdenAI assistant request failed:", error instanceof Error ? error.message : "unknown error");
-    return NextResponse.json({ error: "JohdenAI is temporarily unavailable. Please try again shortly." }, { status: 502 });
+    console.error("JohdenAI Cloudflare AI request failed:", error instanceof Error ? error.message : "unknown error");
+    return NextResponse.json({ error: "JohdenAI could not reach Cloudflare AI. Please try again shortly." }, { status: 502 });
   }
 }
