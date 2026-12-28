@@ -87,7 +87,7 @@ export async function POST(request: Request) {
     const result = await response.json().catch(() => null) as {
       success?: boolean;
       errors?: Array<{ message?: string; code?: number }>;
-      result?: { response?: string };
+      result?: { response?: string; choices?: Array<{ message?: { content?: string } }> };
     } | null;
 
     if (!response.ok || !result?.success) {
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
       }, { status: response.status === 429 ? 429 : 502 });
     }
 
-    const reply = result.result?.response?.trim();
+    const reply = (result.result?.response ?? result.result?.choices?.[0]?.message?.content)?.trim();
     if (!reply) {
       return NextResponse.json({ error: "JohdenAI could not create a reply. Please try again." }, { status: 502 });
     }
