@@ -38,7 +38,10 @@ export default function AssistantPage() {
       const response = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(1).map(({ role, content: text }) => ({ role, content: text })) })
+        body: JSON.stringify({
+          model: (() => { try { return localStorage.getItem("johdenai-cloudflare-model") || "@cf/google/gemma-4-26b-a4b-it"; } catch { return "@cf/google/gemma-4-26b-a4b-it"; } })(),
+          messages: next.slice(1).map(({ role, content: text }) => ({ role, content: text }))
+        })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "JohdenAI could not respond.");
