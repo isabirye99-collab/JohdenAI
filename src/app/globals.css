@@ -208,3 +208,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .assistant-launch:hover{transform:translateY(-2px);border-color:#d7192d}
 .assistant-launch small{display:flex;align-items:center;justify-content:center;gap:4px}
 .assistant-launch:focus-visible{outline:3px solid #d7192d;outline-offset:3px}
+
+
+.ai-model-label{display:block;margin:14px 0 7px;font-size:13px;font-weight:600;color:var(--text-secondary,#555)}
+.ai-model-select{display:block;width:100%;min-height:42px;margin-bottom:12px;padding:9px 11px;border:1px solid var(--border,#d8d8d8);border-radius:9px;background:var(--card,#fff);color:var(--text,#222);font:inherit}
+.ai-test-success,.ai-test-error{margin:10px 0;font-size:13px;line-height:1.5}
+.ai-test-success{color:#16804a}.ai-test-error{color:#b42318}
