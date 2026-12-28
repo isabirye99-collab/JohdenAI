@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     : configuredModel && (AVAILABLE_MODELS as readonly string[]).includes(configuredModel)
       ? configuredModel
       : AVAILABLE_MODELS[0];
-  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${encodeURIComponent(model)}`;
+  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`;
 
   try {
     const response = await fetch(endpoint, {
@@ -95,10 +95,12 @@ export async function POST(request: Request) {
       console.error("JohdenAI Cloudflare AI request failed:", response.status, errorMessage || "Cloudflare AI request failed");
       return NextResponse.json({
         error: response.status === 401 || response.status === 403
-          ? "Cloudflare AI authentication failed. Check the server-side Cloudflare API token and its permissions."
-          : response.status === 429
-            ? "Cloudflare AI is temporarily rate-limited or out of available usage. Please try again later."
-            : "JohdenAI could not reach Cloudflare AI. Check the Cloudflare AI model and account configuration."
+          ? `Cloudflare AI returned HTTP ${response.status}. Check that the server-side token has Workers AI permissions and that your account can use model ${model}.`
+          : response.status === 404 || response.status === 410
+            ? `Cloudflare AI returned HTTP ${response.status} for model ${model}. Verify that this model is available to your account.`
+            : response.status === 429
+              ? "Cloudflare AI is temporarily rate-limited or out of available usage. Please try again later."
+              : `Cloudflare AI returned HTTP ${response.status}. ${errorMessage || "Check the Cloudflare model, account, and API token permissions."}`
       }, { status: response.status === 429 ? 429 : 502 });
     }
 
