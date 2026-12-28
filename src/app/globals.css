@@ -202,3 +202,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .assistant-suggestion{display:block;width:100%;text-align:left;border:1px solid #e9e2e7;background:#fff;border-radius:11px;padding:10px 12px;margin-top:8px;font:inherit;font-size:12px;line-height:1.45;color:#423b44;cursor:pointer}.assistant-suggestion:hover{border-color:#d7192d;background:#fff8f8}
 @media(max-width:850px){.assistant-shell{grid-template-columns:1fr}.assistant-side-card{order:-1}.assistant-chat-card{min-height:500px}.assistant-hero{flex-direction:column}.assistant-trust{white-space:normal}}
 @media(max-width:520px){.assistant-page{padding:20px 13px}.assistant-messages{padding:15px}.assistant-composer{padding:10px}.assistant-send{padding:0 12px}.assistant-message{max-width:94%}}
+
+/* Make the overview's AI Assistant indicator a clear entry point */
+.assistant-launch{color:inherit;text-decoration:none;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.assistant-launch:hover{transform:translateY(-2px);border-color:#d7192d}
+.assistant-launch small{display:flex;align-items:center;justify-content:center;gap:4px}
+.assistant-launch:focus-visible{outline:3px solid #d7192d;outline-offset:3px}
