@@ -6,6 +6,13 @@ export const runtime = "nodejs";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
+const AVAILABLE_MODELS = [
+  "@cf/google/gemma-4-26b-a4b-it",
+  "@cf/qwen/qwen3.8-27b",
+  "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+  "@cf/zai-org/glm-5.3"
+] as const;
+
 const SYSTEM_PROMPT = `You are JohdenAI, the private AI business assistant for Johden Business Consultancy Services in Uganda.
 Help the signed-in business owner with planning, marketing, customer service, operations, business analysis, software ideas, and clear next steps.
 Be practical, concise, and transparent. Do not invent business records, prices, customers, integrations, or actions that you have not actually performed.
@@ -20,7 +27,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Please sign in to use JohdenAI." }, { status: 401 });
   }
 
-  let body: { messages?: ChatMessage[] };
+  let body: { messages?: ChatMessage[]; model?: string };
   try {
     body = await request.json();
   } catch {
@@ -50,7 +57,12 @@ export async function POST(request: Request) {
     }, { status: 503 });
   }
 
-  const model = process.env.CLOUDFLARE_AI_MODEL || "@cf/meta/llama-3.1-8b-instruct";
+  const configuredModel = process.env.CLOUDFLARE_AI_MODEL;
+  const model = body.model && (AVAILABLE_MODELS as readonly string[]).includes(body.model)
+    ? body.model
+    : configuredModel && (AVAILABLE_MODELS as readonly string[]).includes(configuredModel)
+      ? configuredModel
+      : AVAILABLE_MODELS[0];
   const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${encodeURIComponent(model)}`;
 
   try {
